@@ -1,0 +1,357 @@
+import { ExpenseCategory, Language, PaymentMode, ReportType } from './types';
+
+export function formatINR(amount: number, showSign = false): string {
+  const abs = Math.abs(amount);
+  const formatted = new Intl.NumberFormat('en-IN', {
+    minimumFractionDigits: abs % 1 !== 0 ? 2 : 0,
+    maximumFractionDigits: 2,
+  }).format(abs);
+  if (amount < 0) return `−₹${formatted}`;
+  if (showSign && amount > 0) return `+₹${formatted}`;
+  return `₹${formatted}`;
+}
+
+export function formatDateDisplay(isoDate: string, lang: Language): string {
+  if (!isoDate) return '';
+  const parts = isoDate.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return isoDate;
+  const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+  return dt.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export function getTodayISO(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function shiftDateISO(isoDate: string, deltaDays: number): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + deltaDays);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, { en: string; hi: string }> = {
+  'Shop Rent': { en: 'Shop Rent', hi: 'दुकान किराया' },
+  'Electricity Bill': { en: 'Electricity Bill', hi: 'बिजली बिल' },
+  Salary: { en: 'Salary', hi: 'वेतन / तनख्वाह' },
+  'Tea / Food': { en: 'Tea / Food', hi: 'चाय / नाश्ता' },
+  Transport: { en: 'Transport', hi: 'ट्रांसपोर्ट / भाड़ा' },
+  'Petrol / Diesel': { en: 'Petrol / Diesel', hi: 'पेट्रोल / डीजल' },
+  'Loading / Unloading': { en: 'Loading / Unloading', hi: 'लोडिंग / अनलोडिंग' },
+  'Office Expenses': { en: 'Office Expenses', hi: 'ऑफिस खर्च' },
+  'Other Expenses': { en: 'Other Expenses', hi: 'अन्य खर्च' },
+};
+
+export const PAYMENT_MODE_LABELS: Record<PaymentMode, { en: string; hi: string }> = {
+  Cash: { en: 'Cash', hi: 'नकद' },
+  UPI: { en: 'UPI', hi: 'यूपीआई' },
+  Bank: { en: 'Bank', hi: 'बैंक' },
+};
+
+export const REPORT_TYPE_LABELS: Record<ReportType, { en: string; hi: string }> = {
+  daily: { en: 'Daily Report', hi: 'दैनिक रिपोर्ट' },
+  weekly: { en: 'Weekly Report', hi: 'साप्ताहिक रिपोर्ट' },
+  monthly: { en: 'Monthly Report', hi: 'मासिक रिपोर्ट' },
+  range: { en: 'Date Range Report', hi: 'तिथि सीमा रिपोर्ट' },
+  receipt: { en: 'Cash Receipt Report', hi: 'नकद जमा रिपोर्ट' },
+  payment: { en: 'Cash Payment Report', hi: 'नकद भुगतान रिपोर्ट' },
+  expense: { en: 'Expense Report', hi: 'खर्च रिपोर्ट' },
+  cashbook: { en: 'Cash Book Report', hi: 'रोकड़ बही रिपोर्ट' },
+};
+
+const en = {
+  appName: 'Daily Khata',
+  appSubtitle: 'Cash & Payment Manager',
+  navHome: 'Home',
+  navReceipt: 'Receipt',
+  navPayment: 'Payment',
+  navExpense: 'Expense',
+  navReports: 'Reports',
+  navCashBook: 'Cash Book',
+  navSettings: 'Backup & App',
+  installApp: 'Install App',
+  offlineBanner: 'Offline mode · Data saved on this device',
+  // Dashboard
+  todayOpeningCash: "Today's Opening Cash",
+  todayCashReceipt: "Today's Cash Receipt",
+  todayCashPayment: "Today's Cash Payment",
+  todayExpenses: "Today's Expenses",
+  todayClosingCash: "Today's Closing Cash",
+  totalMonthlyReceipt: 'Total Monthly Receipt',
+  totalMonthlyPayment: 'Total Monthly Payment',
+  carriedForward: 'Carried forward',
+  manualEntry: 'Manual entry',
+  setOpening: 'Edit Opening',
+  quickActions: 'Quick Entry',
+  addReceipt: 'Add Receipt',
+  addPayment: 'Add Payment',
+  addExpense: 'Add Expense',
+  openCashBook: 'Open Cash Book',
+  recentTransactions: 'Recent Transactions',
+  viewAll: 'View Reports',
+  digitalBreakdown: 'UPI & Bank Summary (Today)',
+  nonCashNote: 'UPI and Bank entries do not affect physical cash balance.',
+  emptyTitle: 'Your ledger is ready',
+  emptySubtitle:
+    'Start by setting today’s opening cash or recording your first receipt, payment, or shop expense.',
+  loadSampleData: 'Load Sample Electrical Shop Data',
+  // Forms
+  receiptTitle: 'Daily Cash Receipt (नकद जमा)',
+  paymentTitle: 'Daily Cash Payment (नकद भुगतान)',
+  expenseTitle: 'Daily Expenses (दैनिक खर्च)',
+  date: 'Date',
+  voucherNo: 'Voucher No.',
+  receiptNo: 'Receipt Number',
+  paymentVoucherNo: 'Payment Voucher Number',
+  customerName: 'Customer Name',
+  paidTo: 'Paid To / Party Name',
+  expenseParty: 'Vendor / Paid To (optional)',
+  expenseCategory: 'Expense Category',
+  particulars: 'Particulars / Description',
+  paymentMode: 'Payment Mode',
+  amount: 'Amount (₹)',
+  notes: 'Notes',
+  saveReceipt: 'Save Receipt',
+  savePayment: 'Save Payment',
+  saveExpense: 'Save Expense',
+  updateEntry: 'Update Entry',
+  cancelEdit: 'Cancel',
+  autoGenerated: 'Auto',
+  editingVoucher: 'Editing voucher',
+  // Lists & filters
+  searchPlaceholder: 'Search by name, date, voucher, amount...',
+  allModes: 'All',
+  noMatches: 'No matching transactions found.',
+  noEntriesYet: 'No entries recorded yet.',
+  edit: 'Edit',
+  delete: 'Delete',
+  confirmDeleteTitle: 'Delete Transaction?',
+  confirmDeleteMsg: 'This will permanently remove the entry and recalculate your cash balances.',
+  duplicateTitle: 'Possible Duplicate Entry',
+  duplicateMsg:
+    'A similar entry with the same date, party, payment mode, and amount already exists. Save anyway?',
+  saveAnyway: 'Save Anyway',
+  reviewEntry: 'Review',
+  // Cash Book
+  cashBookTitle: 'Cash Book',
+  cashBookFormula: 'Opening Cash + Cash Receipts − Cash Payments − Cash Expenses = Closing Cash',
+  openingBalance: 'Opening Cash',
+  closingBalance: 'Closing Cash',
+  debitOut: 'Debit (Out)',
+  creditIn: 'Credit (In)',
+  balance: 'Balance',
+  particularsCol: 'Particulars',
+  allCashOnly: 'Cash only',
+  showNonCash: 'Include UPI/Bank (memo)',
+  noCashMovements: 'No cash transactions recorded for this date.',
+  // Reports & export
+  reportsTitle: 'Reports & Export',
+  fromDate: 'From Date',
+  toDate: 'To Date',
+  selectDate: 'Select Date',
+  selectMonth: 'Select Month',
+  totalCashReceipt: 'Total Cash Receipt',
+  totalCashPayment: 'Total Cash Payment',
+  totalExpenses: 'Total Expenses',
+  totalAllModes: 'All Modes Total',
+  exportPdf: 'Export PDF',
+  exportExcel: 'Export Excel',
+  shareReport: 'Share Report',
+  printReport: 'Print Report',
+  copiedShare: 'Report summary copied for WhatsApp / SMS.',
+  // Settings / Backup / Android
+  settingsTitle: 'Shop Profile, Backup & Android Source',
+  shopProfile: 'Shop Profile',
+  shopNameLabel: 'Shop Name (English)',
+  shopNameHiLabel: 'Shop Name (Hindi)',
+  ownerNameLabel: 'Owner Name',
+  phoneLabel: 'Phone Number',
+  addressLabel: 'Shop Address',
+  gstinLabel: 'GSTIN (optional)',
+  saveProfile: 'Save Profile',
+  languageLabel: 'Display Language',
+  backupRestore: 'Backup & Restore (Offline)',
+  exportJsonBackup: 'Export JSON Backup',
+  restoreJsonBackup: 'Restore JSON Backup',
+  exportFullExcel: 'Export Full Excel Workbook',
+  clearAllData: 'Clear All Ledger Data',
+  confirmClearTitle: 'Clear All Data?',
+  confirmClearMsg: 'This deletes every receipt, payment, expense, and opening balance on this device.',
+  androidSectionTitle: 'Native Android App (Kotlin + Jetpack Compose + Room)',
+  androidSectionDesc:
+    'Download the complete Android Studio project source code (.zip) including Room SQLite database, Material 3 Compose screens, Hindi & English strings, PDF/CSV export, JSON backup, and Gradle APK build instructions.',
+  downloadAndroidZip: 'Download Android Source (.zip)',
+  buildInstructionsTitle: 'APK Build Instructions',
+  openingModalTitle: 'Set Opening Cash',
+  openingModalDesc: 'Enter the physical cash in drawer at the start of this day, or reset to auto carry-forward.',
+  useCarryForward: 'Use Carry-Forward',
+  saveOpening: 'Save Opening Cash',
+  savedToast: 'Saved successfully.',
+  updatedToast: 'Entry updated.',
+  deletedToast: 'Entry deleted.',
+  restoredToast: 'Backup restored successfully.',
+  invalidAmount: 'Please enter a valid amount greater than ₹0.',
+  requiredParty: 'Please enter the name / party.',
+  requiredDate: 'Please select a valid date.',
+  close: 'Close',
+  confirm: 'Confirm',
+  cancel: 'Cancel',
+};
+
+const hi: typeof en = {
+  appName: 'दैनिक खाता',
+  appSubtitle: 'नकद और भुगतान प्रबंधक',
+  navHome: 'होम',
+  navReceipt: 'नकद जमा',
+  navPayment: 'भुगतान',
+  navExpense: 'दैनिक खर्च',
+  navReports: 'रिपोर्ट',
+  navCashBook: 'रोकड़ बही',
+  navSettings: 'बैकअप व ऐप',
+  installApp: 'ऐप इंस्टॉल करें',
+  offlineBanner: 'ऑफ़लाइन मोड · डेटा इस डिवाइस पर सुरक्षित है',
+  todayOpeningCash: 'आज का ओपनिंग कैश',
+  todayCashReceipt: 'आज की नकद जमा',
+  todayCashPayment: 'आज का नकद भुगतान',
+  todayExpenses: 'आज के खर्च',
+  todayClosingCash: 'आज का क्लोजिंग कैश',
+  totalMonthlyReceipt: 'कुल मासिक जमा',
+  totalMonthlyPayment: 'कुल मासिक भुगतान',
+  carriedForward: 'पिछले दिन से लाया गया',
+  manualEntry: 'मैनुअल दर्ज',
+  setOpening: 'ओपनिंग बदलें',
+  quickActions: 'तुरंत एंट्री',
+  addReceipt: 'नकद जमा लिखें',
+  addPayment: 'भुगतान लिखें',
+  addExpense: 'खर्च लिखें',
+  openCashBook: 'रोकड़ बही देखें',
+  recentTransactions: 'हाल के लेन-देन',
+  viewAll: 'रिपोर्ट देखें',
+  digitalBreakdown: 'यूपीआई और बैंक सारांश (आज)',
+  nonCashNote: 'यूपीआई और बैंक लेन-देन नकद बैलेंस को प्रभावित नहीं करते।',
+  emptyTitle: 'आपका खाता तैयार है',
+  emptySubtitle:
+    'आज का ओपनिंग कैश दर्ज करके या पहली नकद जमा, भुगतान या खर्च की एंट्री करके शुरुआत करें।',
+  loadSampleData: 'इलेक्ट्रिकल दुकान का नमूना डेटा लोड करें',
+  receiptTitle: 'दैनिक नकद जमा (Receipt)',
+  paymentTitle: 'दैनिक नकद भुगतान (Payment)',
+  expenseTitle: 'दैनिक खर्च (Expenses)',
+  date: 'दिनांक',
+  voucherNo: 'वाउचर नं.',
+  receiptNo: 'रसीद नंबर',
+  paymentVoucherNo: 'पेमेंट वाउचर नंबर',
+  customerName: 'ग्राहक का नाम',
+  paidTo: 'किसे दिया / पार्टी का नाम',
+  expenseParty: 'विक्रेता / नाम (वैकल्पिक)',
+  expenseCategory: 'खर्च की श्रेणी',
+  particulars: 'विवरण / माल का नाम',
+  paymentMode: 'भुगतान माध्यम',
+  amount: 'राशि (₹)',
+  notes: 'टिप्पणी / नोट',
+  saveReceipt: 'रसीद सहेजें',
+  savePayment: 'भुगतान सहेजें',
+  saveExpense: 'खर्च सहेजें',
+  updateEntry: 'एंट्री अपडेट करें',
+  cancelEdit: 'रद्द करें',
+  autoGenerated: 'ऑटो',
+  editingVoucher: 'एंट्री सुधारें',
+  searchPlaceholder: 'नाम, तारीख, वाउचर या राशि से खोजें...',
+  allModes: 'सभी',
+  noMatches: 'कोई मिलता-जुलता लेन-देन नहीं मिला।',
+  noEntriesYet: 'अभी तक कोई एंट्री दर्ज नहीं हुई है।',
+  edit: 'बदलें',
+  delete: 'हटाएं',
+  confirmDeleteTitle: 'एंट्री हटाएं?',
+  confirmDeleteMsg: 'यह एंट्री स्थायी रूप से हट जाएगी और कैश बैलेंस दोबारा जोड़ा जाएगा।',
+  duplicateTitle: 'डुप्लीकेट एंट्री की संभावना',
+  duplicateMsg:
+    'इसी तारीख, नाम, भुगतान माध्यम और राशि की एक एंट्री पहले से मौजूद है। क्या फिर भी सहेजें?',
+  saveAnyway: 'फिर भी सहेजें',
+  reviewEntry: 'जांचें',
+  cashBookTitle: 'रोकड़ बही (Cash Book)',
+  cashBookFormula: 'ओपनिंग कैश + नकद जमा − नकद भुगतान − नकद खर्च = क्लोजिंग कैश',
+  openingBalance: 'ओपनिंग कैश',
+  closingBalance: 'क्लोजिंग कैश',
+  debitOut: 'नामे (गया)',
+  creditIn: 'जमा (आया)',
+  balance: 'बैलेंस',
+  particularsCol: 'विवरण',
+  allCashOnly: 'केवल नकद',
+  showNonCash: 'यूपीआई/बैंक भी दिखाएं (मेमो)',
+  noCashMovements: 'इस तिथि को कोई नकद लेन-देन नहीं हुआ।',
+  reportsTitle: 'रिपोर्ट और एक्सपोर्ट',
+  fromDate: 'प्रारंभ तिथि',
+  toDate: 'अंतिम तिथि',
+  selectDate: 'तिथि चुनें',
+  selectMonth: 'महीना चुनें',
+  totalCashReceipt: 'कुल नकद जमा',
+  totalCashPayment: 'कुल नकद भुगतान',
+  totalExpenses: 'कुल खर्च',
+  totalAllModes: 'सभी माध्यमों का योग',
+  exportPdf: 'PDF एक्सपोर्ट',
+  exportExcel: 'Excel एक्सपोर्ट',
+  shareReport: 'शेयर करें',
+  printReport: 'प्रिंट करें',
+  copiedShare: 'व्हाट्सएप / एसएमएस के लिए रिपोर्ट कॉपी हो गई।',
+  settingsTitle: 'दुकान प्रोफ़ाइल, बैकअप व एंड्रॉइड कोड',
+  shopProfile: 'दुकान विवरण',
+  shopNameLabel: 'दुकान का नाम (English)',
+  shopNameHiLabel: 'दुकान का नाम (हिंदी)',
+  ownerNameLabel: 'मालिक का नाम',
+  phoneLabel: 'मोबाइल नंबर',
+  addressLabel: 'दुकान का पता',
+  gstinLabel: 'GSTIN (वैकल्पिक)',
+  saveProfile: 'प्रोफ़ाइल सहेजें',
+  languageLabel: 'भाषा चुनें',
+  backupRestore: 'बैकअप और रिस्टोर (ऑफ़लाइन)',
+  exportJsonBackup: 'JSON बैकअप डाउनलोड करें',
+  restoreJsonBackup: 'JSON बैकअप रिस्टोर करें',
+  exportFullExcel: 'पूरा Excel डेटा एक्सपोर्ट करें',
+  clearAllData: 'सारा डेटा मिटाएं',
+  confirmClearTitle: 'सारा डेटा हटाएं?',
+  confirmClearMsg: 'इस डिवाइस से सभी रसीदें, भुगतान, खर्च और ओपनिंग कैश हट जाएंगे।',
+  androidSectionTitle: 'नेटिव एंड्रॉइड ऐप (Kotlin + Jetpack Compose + Room)',
+  androidSectionDesc:
+    'Room SQLite डेटाबेस, Material 3 Compose स्क्रीन, हिंदी व अंग्रेजी भाषा, PDF/CSV एक्सपोर्ट, JSON बैकअप और APK बिल्ड गाइड के साथ पूरा Android Studio प्रोजेक्ट (.zip) डाउनलोड करें।',
+  downloadAndroidZip: 'एंड्रॉइड सोर्स डाउनलोड करें (.zip)',
+  buildInstructionsTitle: 'APK बनाने के निर्देश',
+  openingModalTitle: 'ओपनिंग कैश दर्ज करें',
+  openingModalDesc: 'इस दिन की शुरुआत में गल्ले में उपलब्ध नकद राशि दर्ज करें, या ऑटो कैरी-फॉरवर्ड चुनें।',
+  useCarryForward: 'ऑटो कैरी-फॉरवर्ड',
+  saveOpening: 'ओपनिंग कैश सहेजें',
+  savedToast: 'सफलतापूर्वक सहेजा गया।',
+  updatedToast: 'एंट्री अपडेट हो गई।',
+  deletedToast: 'एंट्री हटा दी गई।',
+  restoredToast: 'बैकअप सफलतापूर्वक रिस्टोर हुआ।',
+  invalidAmount: 'कृपया ₹0 से अधिक की सही राशि दर्ज करें।',
+  requiredParty: 'कृपया नाम / पार्टी दर्ज करें।',
+  requiredDate: 'कृपया सही तिथि चुनें।',
+  close: 'बंद करें',
+  confirm: 'पुष्टि करें',
+  cancel: 'रद्द करें',
+};
+
+export function getLabels(lang: Language) {
+  return lang === 'hi' ? hi : en;
+}
+
+export function getCategoryLabel(category: ExpenseCategory | undefined, lang: Language): string {
+  if (!category) return '';
+  return EXPENSE_CATEGORY_LABELS[category]?.[lang] ?? category;
+}
+
+export function getModeLabel(mode: PaymentMode, lang: Language): string {
+  return PAYMENT_MODE_LABELS[mode]?.[lang] ?? mode;
+}
+
+export function getReportLabel(report: ReportType, lang: Language): string {
+  return REPORT_TYPE_LABELS[report]?.[lang] ?? report;
+}
